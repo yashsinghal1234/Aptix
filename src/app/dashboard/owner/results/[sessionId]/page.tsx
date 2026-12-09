@@ -23,35 +23,44 @@ export default async function SessionAnalyticsPage({ params }: { params: { sessi
   const auth = await requireAuth(["OWNER"]);
   if ("error" in auth) redirect("/");
 
-  const session = await prisma.examSession.findUnique({
-    where: { id: params.sessionId },
-    include: {
-      exam: true,
-      sessionStats: true,
-      questionStats: { include: { question: true }, orderBy: { discrimination: "asc" } },
-      attempts: { include: { user: true }, orderBy: { createdAt: "asc" } },
-    },
-  });
+  const [
+    session,
+    attemptsWithScores,
+    sessionMascots,
+    sessionQuestions,
+    responseCounts,
+    cheatFlags,
+  ] = await Promise.all([
+    prisma.examSession.findUnique({
+      where: { id: params.sessionId },
+      include: {
+        exam: true,
+        sessionStats: true,
+        questionStats: { include: { question: true }, orderBy: { discrimination: "asc" } },
+      },
+    }),
+    prisma.candidateAttempt.findMany({
+      where: { examSessionId: params.sessionId },
+      include: { user: true, responses: true },
+    }),
+    getSessionMascotsMap(params.sessionId),
+    prisma.question.findMany({
+      where: { examSessions: { some: { id: params.sessionId } } },
+    }),
+    prisma.candidateResponse.groupBy({
+      by: ["questionId"],
+      _count: { id: true },
+      where: { attempt: { examSessionId: params.sessionId } },
+    }),
+    prisma.cheatFlag.findMany({
+      where: { examSessionId: params.sessionId },
+      select: { userId: true },
+    }),
+  ]);
 
   if (!session) return <div className="text-white p-8">Session not found</div>;
 
-  const attemptsWithScores = await prisma.candidateAttempt.findMany({
-    where: { examSessionId: params.sessionId },
-    include: { user: true, responses: true },
-  });
-
-  const sessionMascots = await getSessionMascotsMap(params.sessionId);
-
-  const sessionQuestions = await prisma.question.findMany({
-    where: { examSessions: { some: { id: params.sessionId } } },
-  });
-  const totalMarks = sessionQuestions.reduce((sum, q) => sum + q.points, 0) || session.exam.totalMarks || 1;
-
-  const responseCounts = await prisma.candidateResponse.groupBy({
-    by: ["questionId"],
-    _count: { id: true },
-    where: { attempt: { examSessionId: params.sessionId } },
-  });
+  const totalMarks = sessionQuestions.reduce((sum, q) => sum + q.points, 0) || session.exam?.totalMarks || 1;
   const attemptsByQ: Record<string, number> = {};
   for (const r of responseCounts) attemptsByQ[r.questionId] = r._count.id;
 
@@ -90,10 +99,6 @@ export default async function SessionAnalyticsPage({ params }: { params: { sessi
   const passPct = session.exam.passCriteria ?? 50;
   const passed = ranked.filter((a) => (a.score / totalMarks) * 100 >= passPct).length;
 
-  const cheatFlags = await prisma.cheatFlag.findMany({
-    where: { examSessionId: params.sessionId },
-    select: { userId: true },
-  });
   const flagCountByUser: Record<string, number> = {};
   for (const f of cheatFlags) {
     flagCountByUser[f.userId] = (flagCountByUser[f.userId] || 0) + 1;

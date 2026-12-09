@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import { CandidateExamFlow } from "@/components/CandidateExamFlow";
 import { NoExamPoller } from "@/components/NoExamPoller";
@@ -22,6 +23,8 @@ export default async function Home() {
 
   const { user, payload } = auth;
   const role = user.role;
+  if (role === "OWNER") redirect("/dashboard/owner");
+  if (role === "SETTER") redirect("/dashboard/setter");
   const name = user.name || (payload.name as string);
   const email = (payload.email as string) || "";
   const userId = payload.userId as string;

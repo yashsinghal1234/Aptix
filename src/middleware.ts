@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { requireAuth } from '@/lib/auth';
+import { verifyToken } from '@/lib/auth';
 
 export async function middleware(request: NextRequest) {
   // CVE-2025-29927 mitigation: Drop and reject spoofed internal middleware subrequest headers
@@ -10,8 +10,8 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
-  // Auth.js (Google SSO) endpoints manage their own state/nonce cookies
-  if (path.startsWith('/api/auth')) {
+  // API routes handle their own auth and return 401/403 JSON rather than HTML redirects
+  if (path.startsWith('/api/')) {
     return NextResponse.next();
   }
 
@@ -25,18 +25,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const authResult = await requireAuth(undefined, token);
+  const payload = await verifyToken(token);
 
-  if ('error' in authResult || !authResult.user) {
-    const response = path.startsWith('/dashboard') 
+  if (!payload || !payload.userId) {
+    const response = path.startsWith('/dashboard')
       ? NextResponse.redirect(new URL('/admin/login', request.url))
       : NextResponse.redirect(new URL('/', request.url));
     response.cookies.delete('token');
     return response;
   }
 
-  const { user, payload } = authResult;
-  const role = user.role;
+  const role = (payload.role as string) || 'CANDIDATE';
   const mustChangePassword = payload.mustChangePassword === true;
 
   // If user must change password, lock them to /admin/setup-password until completed

@@ -37,6 +37,9 @@ export default function DashboardError({
               ? "The database is either waking up from sleep or the network connection was briefly interrupted. Please retry."
               : "An unexpected error occurred while loading this dashboard view."}
           </p>
+          {error?.digest && (
+            <p className="text-[11px] font-mono text-neutral-500">Error Digest: {error.digest}</p>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 justify-center pt-2">
