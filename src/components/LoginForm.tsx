@@ -454,39 +454,51 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   };
 
   return (
-    <main className="min-h-[100dvh] w-full bg-[#000000] text-white flex items-center justify-center px-2.5 py-4 sm:p-6 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
-      <div className="w-full max-w-[1380px] mx-auto grid grid-cols-12 gap-2.5 sm:gap-6 lg:gap-16 xl:gap-24 2xl:gap-32 items-stretch lg:items-center">
+    <main className="min-h-[100dvh] w-full bg-[#000000] text-white flex items-start lg:items-center justify-center px-4 pt-4 pb-6 sm:p-6 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
+      <div className="w-full max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 xl:gap-24 2xl:gap-32 items-center">
         
         {/* Left Column: Modern Dark Login Form */}
-        <div className="col-span-6 lg:col-span-5 xl:col-span-5 min-w-0 flex flex-col justify-center w-full max-w-[480px] mx-auto lg:mx-0 py-1 sm:py-6">
+        <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-center w-full max-w-[480px] mx-auto lg:mx-0 py-1 sm:py-6">
           
           {/* Brand header */}
-          <div className="flex items-center gap-2 sm:gap-5 mb-3 sm:mb-8 min-w-0">
-            <div className="relative w-8 h-8 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
-              <video
-                src="/aptix-logo-anim.mp4"
-                poster="/logo-preview-frame.jpg"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="w-full h-full object-cover mix-blend-screen scale-125"
-              />
+          <div className="flex items-center justify-between gap-2.5 mb-4 sm:mb-8">
+            <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
+              <div className="relative w-11 h-11 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 flex items-center justify-center bg-transparent">
+                <video
+                  src="/aptix-logo-anim.mp4"
+                  poster="/logo-preview-frame.jpg"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover mix-blend-screen scale-125"
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="font-extrabold text-xl sm:text-[32px] tracking-tight text-white leading-none block uppercase">
+                  APTIX
+                </span>
+                <span className="text-[11px] sm:text-[13px] text-neutral-400 font-medium tracking-wide mt-0.5 sm:mt-1.5 block truncate">
+                  Digital Examination Platform
+                </span>
+              </div>
             </div>
-            <div className="min-w-0">
-              <span className="font-extrabold text-base sm:text-[32px] tracking-tight text-white leading-none block uppercase">
-                APTIX
-              </span>
-              <span className="text-[9px] sm:text-[13px] text-neutral-400 font-medium tracking-wide mt-0.5 sm:mt-1.5 block truncate">
-                Digital Examination Platform
-              </span>
-            </div>
+            <Link
+              href="/practice"
+              prefetch={true}
+              className="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-neutral-200 text-black text-[11px] font-bold transition-all shadow-[0_4px_20px_rgba(255,255,255,0.15)] shrink-0"
+            >
+              <span>Practice</span>
+              <svg className="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </Link>
           </div>
 
           {/* Heading tailored to Aptix requirements */}
-          <div className="mb-2.5 sm:mb-7">
-            <h1 className="text-base sm:text-4xl font-extrabold text-white tracking-tight leading-tight font-sans">
+          <div className="mb-3.5 sm:mb-7">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight font-sans">
               {mode === "candidate" ? "Candidate Access" : "Faculty Command"}
             </h1>
           </div>
@@ -495,7 +507,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
           <div
             role="tablist"
             aria-label="Portal selection"
-            className="flex p-0.5 sm:p-1 bg-[#0f1117] rounded-full border border-neutral-800/90 mb-3 sm:mb-6 w-full max-w-[280px]"
+            className="flex p-1 bg-[#0f1117] rounded-full border border-neutral-800/90 mb-4 sm:mb-6 w-full max-w-[260px] sm:max-w-[280px]"
           >
             <button
               type="button"
@@ -504,7 +516,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
               aria-selected={mode === "candidate"}
               aria-controls="panel-candidate"
               onClick={() => switchMode("candidate")}
-              className={`flex-1 py-1 sm:py-1.5 px-1.5 sm:px-3 rounded-full text-[10px] sm:text-xs font-semibold transition-all cursor-pointer truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 mode === "candidate"
                   ? "bg-white text-black shadow-sm"
                   : "text-neutral-400 hover:text-white"
@@ -519,7 +531,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
               aria-selected={mode === "staff"}
               aria-controls="panel-staff"
               onClick={() => switchMode("staff")}
-              className={`flex-1 py-1 sm:py-1.5 px-1.5 sm:px-3 rounded-full text-[10px] sm:text-xs font-semibold transition-all cursor-pointer truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 mode === "staff"
                   ? "bg-white text-black shadow-sm"
                   : "text-neutral-400 hover:text-white"
@@ -550,18 +562,18 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                 </div>
               )}
 
-              <form onSubmit={openPinDialog} className="space-y-2 sm:space-y-4">
+              <form onSubmit={openPinDialog} className="space-y-3 sm:space-y-4">
                 {ssoEmail ? (
                   <button
                     type="button"
                     onClick={handleSwitchAccount}
                     disabled={ssoLoading}
                     title="Switch Google account"
-                    className="w-full py-2 sm:py-3 px-2.5 sm:px-4 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-[10px] sm:text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 sm:gap-2"
+                    className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-xs sm:text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
-                    <span className="truncate">{ssoLoading ? "Opening..." : ssoEmail}</span>
-                    <svg className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
+                    <span className="truncate">{ssoLoading ? "Opening Google..." : ssoEmail}</span>
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
@@ -571,13 +583,13 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={ssoLoading}
-                      className="w-full py-2 sm:py-4 px-2.5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-[11px] sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                      className="w-full py-3 sm:py-4 px-5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
-                      <svg className="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
-                      <span className="truncate">{ssoLoading ? "Opening..." : "Continue with Google"}</span>
+                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
+                      <span>{ssoLoading ? "Opening Google..." : "Continue with Google"}</span>
                     </button>
-                    <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-neutral-600 px-1">
-                      <span className="flex-1 h-px bg-white/10" /> or manual <span className="flex-1 h-px bg-white/10" />
+                    <div className="flex items-center gap-3 text-[10px] text-neutral-600 px-1">
+                      <span className="flex-1 h-px bg-white/10" /> or enter manually <span className="flex-1 h-px bg-white/10" />
                     </div>
                   </>
                 )}
@@ -599,7 +611,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-3 py-2 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-xs sm:text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
                       errorField === "name"
                         ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
                         : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
@@ -626,7 +638,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-3 py-2 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-xs sm:text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
                       errorField === "email"
                         ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
                         : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
@@ -639,7 +651,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-1 sm:mt-3 py-2 sm:py-4 px-3 sm:px-8 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-[11px] sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="w-full mt-1 sm:mt-3 py-3 sm:py-4 px-6 sm:px-8 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   <span>Verify & Continue</span>
                 </button>
@@ -768,22 +780,22 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                 </div>
               )}
 
-              <form onSubmit={handleStaffSubmit} className="space-y-2 sm:space-y-4">
+              <form onSubmit={handleStaffSubmit} className="space-y-3 sm:space-y-4">
                 <button
                   type="button"
                   onClick={handleStaffSso}
                   disabled={loading || ssoBusy}
-                  className="w-full py-2 sm:py-4 px-2.5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-[11px] sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="w-full py-3 sm:py-4 px-5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <svg className="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/>
                     <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/>
                     <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/>
                     <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/>
                   </svg>
-                  <span className="truncate">{ssoBusy ? "Connecting..." : "Continue with Google"}</span>
+                  <span>{ssoBusy ? "Connecting to Google..." : "Continue with Google"}</span>
                 </button>
-                <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-neutral-600">
+                <div className="flex items-center gap-3 text-[10px] text-neutral-600">
                   <span className="flex-1 h-px bg-white/10" /> or password <span className="flex-1 h-px bg-white/10" />
                 </div>
                 <div>
@@ -805,7 +817,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-3 py-2 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-xs sm:text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
                       errorField === "staffEmail"
                         ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
                         : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
@@ -833,7 +845,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-3 py-2 sm:px-6 sm:py-4 pr-9 sm:pr-14 bg-[#0d0f14] border rounded-full text-white text-xs sm:text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 pr-14 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
                       errorField === "staffPassword"
                         ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
                         : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
@@ -843,7 +855,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-1.5 sm:right-5 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 active:bg-white/15 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="absolute right-4 sm:right-5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 active:bg-white/15 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -863,24 +875,24 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                 </div>
 
                 {/* Auxiliary links row */}
-                <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-sm pt-0.5 sm:pt-1 px-1">
-                  <label htmlFor="remember-staff" className="flex items-center gap-1.5 sm:gap-2 cursor-pointer text-neutral-400 hover:text-neutral-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pt-1 px-1">
+                  <label htmlFor="remember-staff" className="flex items-center gap-2 cursor-pointer text-neutral-400 hover:text-neutral-300">
                     <input
                       id="remember-staff"
                       type="checkbox"
                       name="rememberStaff"
                       checked={rememberStaff}
                       onChange={(e) => setRememberStaff(e.target.checked)}
-                      className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md border border-neutral-700 bg-[#0d0f14] text-white accent-white focus:ring-0 cursor-pointer"
+                      className="w-4 h-4 rounded-md border border-neutral-700 bg-[#0d0f14] text-white accent-white focus:ring-0 cursor-pointer"
                     />
-                    <span>Remember</span>
+                    <span>Remember credentials</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowForgotNotice((prev) => !prev)}
                     className="text-neutral-300 hover:text-white transition font-medium cursor-pointer focus-visible:underline"
                   >
-                    Forgot?
+                    Forgot Password?
                   </button>
                 </div>
 
@@ -888,7 +900,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-1 sm:mt-3 py-2 sm:py-4 px-3 sm:px-8 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-[11px] sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="w-full mt-1 sm:mt-3 py-3 sm:py-4 px-6 sm:px-8 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   {loading ? (
                     <>
@@ -904,16 +916,16 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
           )}
 
           {/* Footer action link: Contact Us */}
-          <div className="text-center text-[10px] sm:text-sm text-neutral-400 mt-3 sm:mt-9 space-y-1">
-            <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
-              <span>Want to host exams?</span>
+          <div className="text-center text-xs sm:text-sm text-neutral-400 mt-5 sm:mt-9 space-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span>Want to conduct exams on this platform?</span>
               <button
                 type="button"
                 onClick={() => setHostModalOpen(true)}
-                className="text-lime-300 hover:text-lime-200 font-extrabold hover:underline cursor-pointer transition-colors inline-flex items-center gap-1"
+                className="text-lime-300 hover:text-lime-200 font-extrabold hover:underline cursor-pointer transition-colors inline-flex items-center gap-1.5"
               >
                 <span>Contact Us</span>
-                <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
@@ -922,39 +934,39 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
         </div>
 
         {/* Right Column: Visual Showcase Card */}
-        <div className="col-span-6 lg:col-span-7 xl:col-span-7 min-w-0 flex flex-col w-full">
-          <div className="flex items-center justify-end mb-2 sm:mb-4">
+        <div className="lg:col-span-7 xl:col-span-7 flex flex-col w-full">
+          <div className="hidden lg:flex items-center justify-end mb-4">
             <Link
               href="/practice"
               prefetch={true}
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-5 sm:py-2.5 rounded-full bg-white hover:bg-neutral-200 text-black text-[10px] sm:text-sm font-bold transition-all shadow-[0_4px_24px_rgba(255,255,255,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-neutral-200 text-black text-xs sm:text-sm font-bold transition-all shadow-[0_4px_24px_rgba(255,255,255,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span>Practice Arena</span>
-              <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </Link>
           </div>
-          <div className="relative w-full flex-1 min-h-[300px] sm:min-h-[480px] lg:h-[600px] xl:h-[620px] rounded-[18px] sm:rounded-[36px] overflow-hidden bg-[#07080c] border border-[#1e222d] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col justify-end p-3 sm:p-10 lg:p-11 group">
+          <div className="relative w-full h-[340px] sm:h-[480px] lg:h-[600px] xl:h-[620px] rounded-[24px] sm:rounded-[36px] overflow-hidden bg-[#07080c] border border-[#1e222d] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col justify-end p-5 sm:p-10 lg:p-11 group">
             
             {/* Top Corner Creator Pill */}
             <a
               href="https://github.com/yashsinghal1234"
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute top-2.5 right-2.5 sm:top-6 sm:right-6 z-20 group/pill inline-flex items-center gap-1 sm:gap-2 pl-1 pr-2 py-0.5 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md border border-white/15 hover:border-white/30 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.6)] max-w-[calc(100%-20px)]"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 group/pill inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md border border-white/15 hover:border-white/30 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
               title="View Yash Singhal on GitHub"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/yash-avatar.jpg"
                 alt="Yash Singhal"
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full ring-1 ring-white/30 object-cover shrink-0"
+                className="w-4 h-4 rounded-full ring-1 ring-white/30 object-cover shrink-0"
                 onError={(e) => {
                   e.currentTarget.src = "https://avatars.githubusercontent.com/u/173256800?v=4";
                 }}
               />
-              <span className="text-[9px] sm:text-[11px] text-zinc-300 font-medium truncate">
+              <span className="text-[11px] text-zinc-300 font-medium">
                 Made by <span className="text-white font-bold group-hover/pill:text-lime-300 transition-colors">Yash Singhal</span>
               </span>
             </a>
@@ -980,11 +992,11 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
             </div>
 
             {/* Showcase Overlay Content */}
-            <div className="relative z-10 space-y-1.5 sm:space-y-4 max-w-xl">
-              <h2 className="text-xs sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-snug sm:leading-tight drop-shadow-md">
+            <div className="relative z-10 space-y-2.5 sm:space-y-4 max-w-xl">
+              <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight drop-shadow-md">
                 {CAROUSEL_SLIDES[activeSlide].title}
               </h2>
-              <p className="text-[10px] sm:text-sm lg:text-base text-neutral-300 font-medium leading-snug sm:leading-relaxed drop-shadow-sm line-clamp-3 sm:line-clamp-none">
+              <p className="text-xs sm:text-sm lg:text-base text-neutral-300 font-medium leading-relaxed drop-shadow-sm line-clamp-3 sm:line-clamp-none">
                 {CAROUSEL_SLIDES[activeSlide].subtitle}
               </p>
 
