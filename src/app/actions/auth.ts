@@ -224,7 +224,7 @@ export async function candidateLoginAction(formData: FormData) {
     }
 
     // 2b + 3. Parallelize roster check, blocklist check, and user lookup (cuts 4 sequential DB round-trips to 1)
-    const [rosterCount, allowed, blocked, existingCandidate] = await Promise.all([
+    const [rosterCount, rosterEntry, blocked, existingCandidate] = await Promise.all([
       prisma.sessionRoster.count({ where: { examSessionId: session.id } }),
       prisma.sessionRoster.findUnique({
         where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
@@ -238,16 +238,16 @@ export async function candidateLoginAction(formData: FormData) {
     ]);
 
     if (rosterCount > 0) {
-      if (!allowed) {
+      if (!rosterEntry) {
         await recordDualFailedAttempt(clientIp, candidateTargetKey);
         return {
           field: "email",
           error: "This email is not on the approved list for this session. Contact your proctor.",
         };
       }
-      if (!ssoVerified && allowed.name) {
+      if (!ssoVerified && rosterEntry.name) {
         const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
-        if (norm(allowed.name) && norm(trimmedName) !== norm(allowed.name)) {
+        if (norm(rosterEntry.name) && norm(trimmedName) !== norm(rosterEntry.name)) {
           await recordDualFailedAttempt(clientIp, candidateTargetKey);
           return {
             field: "name",
