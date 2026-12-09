@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { candidateLoginAction, staffLoginAction, getSsoIdentityAction, staffSsoLoginAction } from "@/app/actions/auth";
+import { candidateLoginAction, getSsoIdentityAction, staffSsoLoginAction } from "@/app/actions/auth";
 import { ToastBanner } from "@/components/ToastBanner";
 import { signIn, signOut } from "next-auth/react";
 import Link from "next/link";
@@ -66,12 +66,12 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
       router.prefetch("/dashboard/owner");
       router.prefetch("/dashboard/setter");
       router.prefetch("/admin/login");
-    } catch {}
+    } catch { }
   }, [router]);
 
   const formatClientAuthError = (msg: string): string => {
     if (!msg) return "An unexpected error occurred. Please try again.";
-    
+
     // Only return "Internet is not connected" if the browser is genuinely offline
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       return "Internet is not connected. Please check your internet connection and try again.";
@@ -163,7 +163,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
       if (sp.get("sso_error") === "domain") {
@@ -184,7 +184,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   const handleGoogleSignOut = async () => {
     try {
       await signOut({ redirect: false });
-    } catch {}
+    } catch { }
     setSsoEmail(null);
     setSsoName(null);
     ssoPinAuto.current = null;
@@ -195,7 +195,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
     try {
       try {
         await signOut({ redirect: false });
-      } catch {}
+      } catch { }
       setSsoEmail(null);
       setSsoName(null);
       ssoPinAuto.current = null;
@@ -211,7 +211,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
     if (!id.signedIn) {
       try {
         await signIn("google", { callbackUrl: "/admin/login" });
-      } catch {}
+      } catch { }
       setSsoBusy(false);
       return;
     }
@@ -420,7 +420,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
           localStorage.removeItem("aptix_saved_staff_email");
           localStorage.setItem("aptix_remember_staff", "false");
         }
-      } catch {}
+      } catch { }
     }
 
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -430,22 +430,42 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
 
     setLoading(true);
     try {
-      const res = await staffLoginAction(formData);
-      if (res?.error) {
-        triggerStaffError(res.error, res.field === "email" ? "staffEmail" : (res.field === "password" ? "staffPassword" : null));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const response = await fetch("/api/auth/staff-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password,
+          rememberMe: rememberStaff,
+        }),
+        credentials: "same-origin",
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      const res = await response.json().catch(() => null);
+      if (!response.ok || res?.error) {
+        triggerStaffError(
+          res?.error || `Authentication failed (${response.status}). Please try again.`,
+          res?.field === "email" ? "staffEmail" : (res?.field === "password" ? "staffPassword" : null)
+        );
         setLoading(false);
         return;
       }
       if (res?.redirectUrl) {
-        window.location.href = res.redirectUrl;
+        window.location.assign(res.redirectUrl);
         return;
       }
+      setLoading(false);
+      triggerStaffError("Unexpected response from server. Please try again.", null);
     } catch (err: any) {
       setLoading(false);
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
+      if (err?.name === "AbortError") {
+        triggerStaffError("Login timed out (server took too long to respond). Please try again.", null);
+      } else if (typeof navigator !== "undefined" && !navigator.onLine) {
         triggerStaffError("Internet is not connected. Please check your internet connection and try again.", null);
-      } else if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.includes("NEXT_REDIRECT")) {
-        return;
       } else {
         const errorText = err?.message || "Staff login request failed. Please try again.";
         triggerStaffError(errorText, null);
@@ -456,10 +476,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   return (
     <main className="min-h-[100dvh] w-full bg-[#000000] text-white flex items-start lg:items-center justify-center px-4 pt-4 pb-6 sm:p-6 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
       <div className="w-full max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 xl:gap-24 2xl:gap-32 items-center">
-        
+
         {/* Left Column: Modern Dark Login Form */}
         <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-center w-full max-w-[480px] mx-auto lg:mx-0 py-1 sm:py-6">
-          
+
           {/* Brand header */}
           <div className="flex items-center justify-between gap-2.5 mb-4 sm:mb-8">
             <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
@@ -516,11 +536,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
               aria-selected={mode === "candidate"}
               aria-controls="panel-candidate"
               onClick={() => switchMode("candidate")}
-              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                mode === "candidate"
-                  ? "bg-white text-black shadow-sm"
-                  : "text-neutral-400 hover:text-white"
-              }`}
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${mode === "candidate"
+                ? "bg-white text-black shadow-sm"
+                : "text-neutral-400 hover:text-white"
+                }`}
             >
               Candidate PIN
             </button>
@@ -531,11 +550,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
               aria-selected={mode === "staff"}
               aria-controls="panel-staff"
               onClick={() => switchMode("staff")}
-              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                mode === "staff"
-                  ? "bg-white text-black shadow-sm"
-                  : "text-neutral-400 hover:text-white"
-              }`}
+              className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${mode === "staff"
+                ? "bg-white text-black shadow-sm"
+                : "text-neutral-400 hover:text-white"
+                }`}
             >
               Staff Portal
             </button>
@@ -571,7 +589,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                     title="Switch Google account"
                     className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-xs sm:text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z" /><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z" /><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z" /><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z" /></svg>
                     <span className="truncate">{ssoLoading ? "Opening Google..." : ssoEmail}</span>
                     <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -585,7 +603,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                       disabled={ssoLoading}
                       className="w-full py-3 sm:py-4 px-5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
-                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/></svg>
+                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z" /><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z" /><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z" /><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z" /></svg>
                       <span>{ssoLoading ? "Opening Google..." : "Continue with Google"}</span>
                     </button>
                     <div className="flex items-center gap-3 text-[10px] text-neutral-600 px-1">
@@ -611,11 +629,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
-                      errorField === "name"
-                        ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
-                        : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
-                    }`}
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "name"
+                      ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
+                      : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
+                      }`}
                     placeholder="Candidate Full Name"
                   />
                 </div>
@@ -638,11 +655,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
-                      errorField === "email"
-                        ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
-                        : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
-                    }`}
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "email"
+                      ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
+                      : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
+                      }`}
                     placeholder="Student / Institutional Email"
                   />
                 </div>
@@ -701,11 +717,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                               setErrorField(null);
                             }
                           }}
-                          className={`w-full px-6 py-4 bg-black/50 border rounded-2xl text-center text-white text-base sm:text-lg font-mono tracking-[0.2em] placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-neutral-600 focus:outline-none transition-all ${
-                            errorField === "examPin"
-                              ? "border-rose-500/80 ring-1 ring-rose-500/50"
-                              : "border-white/10 focus:border-white/30"
-                          }`}
+                          className={`w-full px-6 py-4 bg-black/50 border rounded-2xl text-center text-white text-base sm:text-lg font-mono tracking-[0.2em] placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-neutral-600 focus:outline-none transition-all ${errorField === "examPin"
+                            ? "border-rose-500/80 ring-1 ring-rose-500/50"
+                            : "border-white/10 focus:border-white/30"
+                            }`}
                           placeholder="••••••"
                         />
                         {candidateError && (
@@ -788,10 +803,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                   className="w-full py-3 sm:py-4 px-5 sm:px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm sm:text-base tracking-wide transition-all shadow-[0_4px_24px_rgba(255,255,255,0.2)] cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z"/>
-                    <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z"/>
-                    <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z"/>
-                    <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z"/>
+                    <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z" />
+                    <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z" />
+                    <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z" />
+                    <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z" />
                   </svg>
                   <span>{ssoBusy ? "Connecting to Google..." : "Continue with Google"}</span>
                 </button>
@@ -817,11 +832,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
-                      errorField === "staffEmail"
-                        ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
-                        : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
-                    }`}
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "staffEmail"
+                      ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
+                      : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
+                      }`}
                     placeholder="Staff Email"
                     autoFocus
                   />
@@ -845,11 +859,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                         setErrorField(null);
                       }
                     }}
-                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 pr-14 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${
-                      errorField === "staffPassword"
-                        ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
-                        : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
-                    }`}
+                    className={`w-full px-4 py-3 sm:px-6 sm:py-4 pr-14 bg-[#0d0f14] border rounded-full text-white text-base placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "staffPassword"
+                      ? "border-rose-500/80 ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.15)]"
+                      : "border-[#232733] focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
+                      }`}
                     placeholder="Password"
                   />
                   <button
@@ -948,7 +961,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
             </Link>
           </div>
           <div className="relative w-full h-[340px] sm:h-[480px] lg:h-[600px] xl:h-[620px] rounded-[24px] sm:rounded-[36px] overflow-hidden bg-[#07080c] border border-[#1e222d] shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col justify-end p-5 sm:p-10 lg:p-11 group">
-            
+
             {/* Top Corner Creator Pill */}
             <a
               href="https://github.com/yashsinghal1234"
@@ -1007,11 +1020,10 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
                     key={idx}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
-                    className={`transition-all duration-300 cursor-pointer ${
-                      activeSlide === idx
-                        ? "w-7 h-2 rounded-full bg-white shadow-xs"
-                        : "w-2 h-2 rounded-full bg-neutral-600 hover:bg-neutral-400"
-                    }`}
+                    className={`transition-all duration-300 cursor-pointer ${activeSlide === idx
+                      ? "w-7 h-2 rounded-full bg-white shadow-xs"
+                      : "w-2 h-2 rounded-full bg-neutral-600 hover:bg-neutral-400"
+                      }`}
                     aria-label={`Go to slide ${idx + 1}`}
                   />
                 ))}
