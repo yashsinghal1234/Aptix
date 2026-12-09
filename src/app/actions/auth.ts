@@ -223,15 +223,21 @@ export async function candidateLoginAction(formData: FormData) {
       }
     }
 
-    // 2b. Session allowlist (roster) enforcement - scales to 500+ without OTP emails.
-    // Two paths in: (A) Google-SSO verified college email, or (B) manual
-    // name+email that matches the uploaded roster for this session's PIN.
-    // Empty roster + SSO configured = SSO required (open sessions stay verified).
-    const rosterCount = await prisma.sessionRoster.count({ where: { examSessionId: session.id } });
-    if (rosterCount > 0) {
-      const allowed = await prisma.sessionRoster.findUnique({
+    // 2b + 3. Parallelize roster check, blocklist check, and user lookup (cuts 4 sequential DB round-trips to 1)
+    const [rosterCount, allowed, blocked, existingCandidate] = await Promise.all([
+      prisma.sessionRoster.count({ where: { examSessionId: session.id } }),
+      prisma.sessionRoster.findUnique({
         where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
-      });
+      }),
+      prisma.sessionBlocked.findUnique({
+        where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
+      }),
+      prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      }),
+    ]);
+
+    if (rosterCount > 0) {
       if (!allowed) {
         await recordDualFailedAttempt(clientIp, candidateTargetKey);
         return {
@@ -257,18 +263,13 @@ export async function candidateLoginAction(formData: FormData) {
       };
     }
 
-    const blocked = await prisma.sessionBlocked.findUnique({
-      where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
-    });
     if (blocked) {
       await recordDualFailedAttempt(clientIp, candidateTargetKey);
       return { field: "email", error: "You have been blocked from this session by the proctor." };
     }
 
     // 3. Find or create candidate User
-    let candidate = await prisma.user.findUnique({
-      where: { email: normalizedEmail }
-    });
+    let candidate = existingCandidate;
 
     if (!candidate) {
       candidate = await prisma.user.create({
@@ -307,22 +308,24 @@ export async function candidateLoginAction(formData: FormData) {
       });
     }
 
-    // 5. Sign Candidate Token bound to this specific session & attempt
-    const token = await signToken({
-      userId: candidate.id,
-      role: "CANDIDATE",
-      tokenVersion: candidate.tokenVersion ?? 0,
-      examSessionId: session.id,
-      attemptId: attempt.id,
-      email: normalizedEmail,
-      name: candidate.name,
-      ssoVerified,
-      emailVerified: ssoVerified || !!candidate.emailVerifiedAt,
-    });
-
-    if (ssoVerified && !candidate.emailVerifiedAt) {
-      await prisma.user.update({ where: { id: candidate.id }, data: { emailVerifiedAt: new Date() } }).catch(() => {});
-    }
+    // 5. Sign Candidate Token & clear rate limit in parallel
+    const [token] = await Promise.all([
+      signToken({
+        userId: candidate.id,
+        role: "CANDIDATE",
+        tokenVersion: candidate.tokenVersion ?? 0,
+        examSessionId: session.id,
+        attemptId: attempt.id,
+        email: normalizedEmail,
+        name: candidate.name,
+        ssoVerified,
+        emailVerified: ssoVerified || !!candidate.emailVerifiedAt,
+      }),
+      resetDualRateLimit(clientIp, candidateTargetKey).catch(() => {}),
+      ...(ssoVerified && !candidate.emailVerifiedAt
+        ? [prisma.user.update({ where: { id: candidate.id }, data: { emailVerifiedAt: new Date() } }).catch(() => {})]
+        : []),
+    ]);
 
     cookies().set("token", token, {
       httpOnly: true,
@@ -331,7 +334,6 @@ export async function candidateLoginAction(formData: FormData) {
       path: "/"
     });
 
-    await resetDualRateLimit(clientIp, candidateTargetKey);
     return { success: true, redirectUrl: "/?started=true" };
   } catch (error: any) {
     if (error?.digest?.startsWith("NEXT_REDIRECT") || error?.message === "NEXT_REDIRECT") {
@@ -417,18 +419,19 @@ export async function staffLoginAction(formData: FormData) {
       return { field: "password", error: "Invalid email or password." };
     }
 
-    await resetDualRateLimit(clientIp, staffTargetKey);
-
     const userRole = existingUser.role;
 
-    const token = await signToken({
-      userId: existingUser.id,
-      role: userRole,
-      tokenVersion: existingUser.tokenVersion ?? 0,
-      email: normalizedEmail,
-      name: existingUser.name,
-      mustChangePassword: existingUser.mustChangePassword === true
-    });
+    const [token] = await Promise.all([
+      signToken({
+        userId: existingUser.id,
+        role: userRole,
+        tokenVersion: existingUser.tokenVersion ?? 0,
+        email: normalizedEmail,
+        name: existingUser.name,
+        mustChangePassword: existingUser.mustChangePassword === true
+      }),
+      resetDualRateLimit(clientIp, staffTargetKey).catch(() => {}),
+    ]);
 
     cookies().set("token", token, {
       httpOnly: true,

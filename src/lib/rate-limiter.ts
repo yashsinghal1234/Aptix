@@ -63,6 +63,7 @@ async function redisPipeline(commands: (string | number)[][]): Promise<any[] | n
       },
       body: JSON.stringify(commands),
       cache: "no-store",
+      signal: AbortSignal.timeout(1500),
     });
     if (!res.ok) return null;
     const data = await res.json();
