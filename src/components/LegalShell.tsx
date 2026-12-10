@@ -8,7 +8,7 @@ interface LegalShellProps {
 
 export function LegalShell({ active, children }: LegalShellProps) {
   return (
-    <div className="min-h-[100dvh] bg-black text-neutral-200 font-sans flex flex-col">
+    <div className="min-h-[100dvh] bg-black text-neutral-200 font-sans flex flex-col overflow-x-hidden max-w-full">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 h-16 shrink-0 border-b border-white/10 bg-[#060607]/95 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 min-w-0 group">

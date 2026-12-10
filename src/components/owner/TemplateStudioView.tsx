@@ -176,10 +176,10 @@ export default function TemplateStudioView({ initialTemplates }: TemplateStudioV
         </h1>
       </div>
 
-      {/* ── Search + Create + Status on one line ──────────── */}
-      <div className="flex items-center gap-3">
+      {/* ── Search + Create + Status ──────────────────────── */}
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         {/* Search input */}
-        <div className="relative flex-1 max-w-xl">
+        <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-xl">
           <svg
             className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             fill="none"
@@ -297,7 +297,7 @@ export default function TemplateStudioView({ initialTemplates }: TemplateStudioV
                   </p>
 
                   {/* Spec line */}
-                  <div className="flex items-center justify-between text-xs font-mono text-neutral-300 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono text-neutral-300 pt-1">
                     <span>
                       {item.durationMinutes} min · {item.fixedCount} fixed + {item.autoPickedCount} auto-picked
                     </span>

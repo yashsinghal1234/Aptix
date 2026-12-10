@@ -69,12 +69,12 @@ export default async function ResultsDashboard({
   const CELL = "border-l border-white/[0.06]";
 
   return (
-    <div className="max-w-[1440px] mx-auto space-y-4 pb-8 rise-in">
-      <div className="flex items-center justify-between gap-6 px-1 pt-1">
-        <h1 className="text-3xl sm:text-[40px] font-black text-white tracking-tight leading-none">
+    <div className="w-full min-w-0 max-w-[1440px] mx-auto space-y-4 pb-8 rise-in">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 px-1 pt-1">
+        <h1 className="text-2xl sm:text-[40px] font-black text-white tracking-tight leading-tight sm:leading-none">
           Assessment history, readable<span className="text-lime-300">.</span>
         </h1>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <FilterChip
             label={filter === "attempts" ? "With attempts" : filter === "evaluating" ? "Evaluating" : filter === "empty" ? "No attempts" : "All sessions"}
             options={[
@@ -110,8 +110,8 @@ export default async function ResultsDashboard({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#0e0f13] p-4 sm:p-5 overflow-hidden">
-        <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
+      <div className="w-full min-w-0 rounded-2xl border border-white/10 bg-[#0e0f13] p-4 sm:p-5 overflow-hidden">
+        <div className="w-full overflow-x-auto rounded-xl border border-white/[0.08]">
           <table className="w-full min-w-[1000px] border-collapse text-left">
             <thead>
               <tr className="border-b border-white/[0.08]">
