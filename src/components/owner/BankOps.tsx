@@ -1175,7 +1175,7 @@ export function BankOps({
 
       {/* Queue + latest */}
       <div className="grid lg:grid-cols-2 gap-4 items-stretch">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#121215] p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-zinc-800/80 bg-[#121215] p-5 shadow-xs">
           <div className="flex items-center justify-between mb-1">
             <h2 className="text-[15px] font-bold text-zinc-100">Quality queue</h2>
             <span className="text-[9px] font-black tracking-[0.14em] text-zinc-400 tabular-nums">{queue.length} PENDING</span>
@@ -1212,7 +1212,7 @@ export function BankOps({
           <p className="mt-2.5 text-[10px] text-zinc-600">Content reviews · possible duplicates · missing explanations surface here.</p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#121215] p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-zinc-800/80 bg-[#121215] p-5 shadow-xs">
           <div className="flex items-center justify-between mb-1">
             <h2 className="text-[15px] font-bold text-zinc-100">Latest additions</h2>
             <span className="text-[9px] font-bold tracking-[0.14em] text-zinc-400 tabular-nums">
@@ -1222,11 +1222,11 @@ export function BankOps({
           {latest.items.length === 0 ? (
             <p className="text-xs text-zinc-500 py-4">Nothing added yet.</p>
           ) : (
-            <div className="space-y-2 mt-2">
+            <div className="space-y-2 mt-2 min-w-0">
               {latest.items.map((it) => (
-                <div key={it.qcode} className="flex items-baseline gap-3">
+                <div key={it.qcode} className="flex items-baseline gap-3 min-w-0">
                   <span className="text-[10px] font-mono font-bold text-lime-200 shrink-0">{it.qcode}</span>
-                  <p className="flex-1 text-[11px] text-zinc-300 truncate">{it.text}</p>
+                  <p className="flex-1 min-w-0 text-[11px] text-zinc-300 truncate">{it.text}</p>
                   <span className="text-[10px] text-zinc-600 shrink-0">{it.createdLabel}</span>
                 </div>
               ))}

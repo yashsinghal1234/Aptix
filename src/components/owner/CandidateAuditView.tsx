@@ -174,14 +174,14 @@ export default function CandidateAuditView({
   return (
     <div className="space-y-6 pb-12 font-sans selection:bg-lime-400 selection:text-black">
       {/* ── Header ────────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight min-w-0">
           Evidence, not assumptions<span className="text-lime-400">.</span>
         </h1>
-        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 shadow-sm shrink-0">
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1.5 rounded-2xl sm:rounded-full border border-white/10 bg-white/5 shadow-sm max-w-full self-start sm:shrink-0">
           <span className="text-xs font-semibold text-neutral-200">{candidateName}</span>
           <span className="text-neutral-600">·</span>
-          <span className="text-xs text-neutral-400">{candidateEmail}</span>
+          <span className="text-xs text-neutral-400 truncate max-w-full">{candidateEmail}</span>
         </span>
       </div>
 
