@@ -539,7 +539,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   return (
     <main className="h-[100dvh] overflow-hidden lg:h-auto lg:min-h-[100dvh] lg:overflow-visible w-full bg-[#000000] text-white flex flex-col lg:flex-row lg:items-center justify-center p-0 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
       {/* Mobile Layout: Upper Video + Dark Bottom Sheet */}
-      <div className="lg:hidden h-[100dvh] w-full flex flex-col bg-[#000000] overflow-hidden">
+      <div className="lg:hidden fixed inset-0 w-full flex flex-col bg-[#111214] overflow-hidden overscroll-none">
         {/* Upper Video Hero */}
         <div className="relative w-full flex-1 min-h-0 overflow-hidden bg-[#07080c] flex flex-col justify-between">
           <div className="absolute inset-0 z-0 overflow-hidden bg-black">
@@ -608,7 +608,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
         </div>
 
         {/* Lower Dark Bottom Sheet */}
-        <div className="relative z-20 -mt-6 shrink-0 rounded-t-[32px] bg-[#111214] border-t border-white/10 px-5 pt-2.5 pb-5 flex flex-col justify-between shadow-[0_-20px_60px_rgba(0,0,0,0.85)]">
+        <div className="relative z-20 -mt-6 shrink-0 rounded-t-[32px] bg-[#111214] border-t border-white/10 px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between shadow-[0_-20px_60px_rgba(0,0,0,0.85)]">
           <div className="w-full max-w-[400px] mx-auto">
             {/* Drag Handle */}
             <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4" />

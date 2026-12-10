@@ -14,7 +14,7 @@ body {
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior-x: none;
+  overscroll-behavior: none;
 }
 
 /* Optional engraved display classes */
