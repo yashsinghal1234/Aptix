@@ -1,9 +1,11 @@
+import { LegalShell } from "@/components/LegalShell";
+
 export const dynamic = "force-static";
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-black text-neutral-200 font-sans">
-      <div className="max-w-3xl mx-auto px-6 py-16">
+    <LegalShell active="terms">
+      <div>
         <p className="text-[10px] font-bold tracking-[0.22em] text-lime-200/80 mb-3">APTIX · TERMS OF SERVICE</p>
         <h1 className="text-3xl font-black text-white tracking-tight">Terms of Service</h1>
         <p className="mt-2 text-xs text-neutral-500">Last updated: October 2026</p>
@@ -44,6 +46,6 @@ export default function TermsPage() {
           </section>
         </div>
       </div>
-    </main>
+    </LegalShell>
   );
 }

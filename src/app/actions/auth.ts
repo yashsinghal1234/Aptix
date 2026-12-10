@@ -223,11 +223,15 @@ export async function candidateLoginAction(formData: FormData) {
       }
     }
 
-    // 2b + 3. Parallelize roster check, blocklist check, and user lookup (cuts 4 sequential DB round-trips to 1)
-    const [rosterCount, rosterEntry, blocked, existingCandidate] = await Promise.all([
+    // 2b + 3. Parallelize roster check, exam roster check, blocklist check, and user lookup
+    const [rosterCount, rosterEntry, examRosterCount, examRosterEntry, blocked, existingCandidate] = await Promise.all([
       prisma.sessionRoster.count({ where: { examSessionId: session.id } }),
       prisma.sessionRoster.findUnique({
         where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
+      }),
+      prisma.examRoster.count({ where: { examId: session.examId } }),
+      prisma.examRoster.findUnique({
+        where: { examId_email: { examId: session.examId, email: normalizedEmail } },
       }),
       prisma.sessionBlocked.findUnique({
         where: { examSessionId_email: { examSessionId: session.id, email: normalizedEmail } },
@@ -237,17 +241,20 @@ export async function candidateLoginAction(formData: FormData) {
       }),
     ]);
 
-    if (rosterCount > 0) {
-      if (!rosterEntry) {
+    const effectiveRosterCount = rosterCount > 0 ? rosterCount : examRosterCount;
+    const effectiveRosterEntry = rosterCount > 0 ? rosterEntry : examRosterEntry;
+
+    if (effectiveRosterCount > 0) {
+      if (!effectiveRosterEntry) {
         await recordDualFailedAttempt(clientIp, candidateTargetKey);
         return {
           field: "email",
           error: "This email is not on the approved list for this session. Contact your proctor.",
         };
       }
-      if (!ssoVerified && rosterEntry.name) {
+      if (!ssoVerified && effectiveRosterEntry.name) {
         const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
-        if (norm(rosterEntry.name) && norm(trimmedName) !== norm(rosterEntry.name)) {
+        if (norm(effectiveRosterEntry.name) && norm(trimmedName) !== norm(effectiveRosterEntry.name)) {
           await recordDualFailedAttempt(clientIp, candidateTargetKey);
           return {
             field: "name",

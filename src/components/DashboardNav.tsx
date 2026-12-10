@@ -47,12 +47,6 @@ const ownerItems = [
   },
 ];
 
-const governanceItems = [
-  { label: "Members & roles", href: "/dashboard/owner/setters" },
-  { label: "Security & audit", href: "/dashboard/owner/results" },
-  { label: "Institution settings", href: "/dashboard/owner/setters" },
-];
-
 const setterItems = [
   {
     label: "Question authoring", href: "/dashboard/setter", exact: true, hash: "",
@@ -201,7 +195,7 @@ export function DashboardNav({ isOwner, userName = "Administrator", children }: 
             </button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#0b0d13] border border-white/15 shadow-2xl shadow-black/90 p-1.5 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-[#0b0d13] border border-white/15 shadow-2xl shadow-black/90 p-1.5 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-3 py-2.5 border-b border-white/[0.08] mb-1">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-full bg-lime-300 text-black text-xs font-black flex items-center justify-center shrink-0 shadow-xs">
@@ -273,8 +267,17 @@ export function DashboardNav({ isOwner, userName = "Administrator", children }: 
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row lg:min-h-[calc(111.11vh-104px)]" suppressHydrationWarning>
-        {/* ── Sidebar ─────────────────────────────── */}
-        <aside className={`${mobileMenuOpen ? "flex" : "hidden"} md:flex w-full md:w-[228px] shrink-0 flex-col border-b md:border-b-0 md:border-r border-white/10 bg-[#060607] z-30 md:fixed md:top-16 md:bottom-10 md:left-0 md:overflow-y-auto`}>
+        {/* Mobile Backdrop */}
+        {mobileMenuOpen && (
+          <div
+            className="md:hidden fixed inset-0 top-16 z-30 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* ── Sidebar / Mobile Overlay Dropdown ───── */}
+        <aside className={`${mobileMenuOpen ? "flex fixed left-3 right-3 top-[4.25rem] max-h-[calc(100dvh-5.5rem)] rounded-2xl border border-white/15 bg-[#0b0d13]/95 backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-40 overflow-y-auto animate-in fade-in zoom-in-95 duration-150" : "hidden"} md:flex md:w-[228px] shrink-0 flex-col md:rounded-none md:border-0 md:border-r md:border-white/10 md:bg-[#060607] md:shadow-none md:z-30 md:fixed md:top-16 md:bottom-10 md:left-0 md:right-auto md:max-h-none md:overflow-y-auto`}>
           <div className="p-4 flex-1 md:overflow-y-auto">
             <p className="text-[10px] font-bold tracking-[0.18em] text-neutral-600 px-2 mb-2">WORKSPACE</p>
             <nav className="space-y-1">
@@ -304,50 +307,6 @@ export function DashboardNav({ isOwner, userName = "Administrator", children }: 
                 );
               })}
             </nav>
-
-            {isOwner && (
-              <div className="mt-6">
-                <p className="text-[10px] font-bold tracking-[0.18em] text-neutral-600 px-2 mb-2">GOVERNANCE</p>
-                <nav className="space-y-1">
-                  {governanceItems.map((g) => (
-                    <Link
-                      key={g.label}
-                      href={g.href}
-                      prefetch={true}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium text-[13px] text-neutral-500 hover:bg-white/[0.05] hover:text-white transition-all"
-                    >
-                      <span>{g.label}</span>
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-            )}
-            {/* Mobile-only account actions */}
-            <div className="md:hidden mt-6 pt-4 border-t border-white/10 space-y-1">
-              <p className="text-[10px] font-bold tracking-[0.18em] text-neutral-600 px-2 mb-2">ACCOUNT</p>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setPasswordModalOpen(true);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium text-[13px] text-neutral-400 hover:bg-white/[0.05] hover:text-white transition-all text-left"
-              >
-                <svg className="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                </svg>
-                <span>Change Password</span>
-              </button>
-              <a
-                href="/api/auth/logout"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium text-[13px] text-rose-400 hover:bg-rose-500/10 transition-all"
-              >
-                <svg className="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span>Logout</span>
-              </a>
-            </div>
           </div>
 
           {isOwner && (
@@ -367,10 +326,8 @@ export function DashboardNav({ isOwner, userName = "Administrator", children }: 
       </div>
 
       {/* ── Footer strip ──────────────────────────── */}
-      <footer className="sticky bottom-0 z-40 shrink-0 border-t border-white/10 bg-[#060607] h-10 px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10.5px] font-medium text-zinc-500">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span>APTIX Assessment Platform · KIET Deemed to be University</span>
-          <span className="hidden sm:inline text-zinc-700">·</span>
+      <footer className="sm:sticky sm:bottom-0 z-40 shrink-0 border-t border-white/10 bg-[#060607] h-11 sm:h-10 px-3 sm:px-6 flex flex-row items-center justify-between gap-2 text-[10.5px] font-medium text-zinc-500">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <Link href="/terms" className="hover:text-zinc-300 transition-colors">
             Terms
           </Link>
