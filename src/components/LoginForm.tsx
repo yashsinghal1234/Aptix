@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { candidateLoginAction, getSsoIdentityAction, staffSsoLoginAction } from "@/app/actions/auth";
+import { candidateLoginAction, checkCandidateEmailAction, getSsoIdentityAction, staffSsoLoginAction } from "@/app/actions/auth";
 import { ToastBanner } from "@/components/ToastBanner";
 import { signIn, signOut } from "next-auth/react";
 import Link from "next/link";
@@ -58,6 +58,8 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   // The staff Google button must not react to manual password logins, so it
   // tracks its own connect flow instead of sharing the generic `loading`.
   const [ssoBusy, setSsoBusy] = useState(false);
+  const [mobileStep, setMobileStep] = useState<"email" | "name" | "pin">("email");
+  const [checkingEmail, setCheckingEmail] = useState(false);
   const router = useRouter();
 
   // Instant route prefetching for seamless post-login navigation
@@ -160,6 +162,7 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
           ) {
             ssoPinAuto.current = res.email;
             setPinOpen(true);
+            setMobileStep("pin");
           }
         }
       })
@@ -334,6 +337,66 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
     setPinOpen(true);
   };
 
+  const handleMobileEmailStep = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setCandidateError(null);
+    setErrorField(null);
+
+    const em = candidateEmail.trim();
+    if (!em) {
+      triggerCandidateError("Please enter your email address.", "email");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      triggerCandidateError("Please enter a valid email address.", "email");
+      return;
+    }
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      triggerCandidateError("Internet is not connected. Please check your internet connection and try again.");
+      return;
+    }
+
+    setCheckingEmail(true);
+    try {
+      const res = await checkCandidateEmailAction(em);
+      if (!res?.ok) {
+        triggerCandidateError(res?.error || "Email did not match any active session.", "email");
+        return;
+      }
+      setMobileStep("name");
+    } catch (err: any) {
+      triggerCandidateError(err?.message || "Unable to verify email. Please try again.", "email");
+    } finally {
+      setCheckingEmail(false);
+    }
+  };
+
+  const handleMobileNameStep = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setCandidateError(null);
+    setErrorField(null);
+
+    const nm = candidateName.trim();
+    if (!nm) {
+      triggerCandidateError("Please enter your full candidate name.", "name");
+      return;
+    }
+    const nameWords = nm.split(/\s+/).filter(Boolean);
+    if (nameWords.length < 2) {
+      triggerCandidateError("Please enter your full name (First and Last name).", "name");
+      return;
+    }
+    if (nm.length < 5) {
+      triggerCandidateError("Full name must be at least 5 characters.", "name");
+      return;
+    }
+    if (/\d/.test(nm)) {
+      triggerCandidateError("Name cannot contain numbers.", "name");
+      return;
+    }
+    setMobileStep("pin");
+  };
+
   const handleCandidateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setCandidateError(null);
@@ -474,8 +537,454 @@ export function LoginForm({ initialMode = "candidate" }: LoginFormProps) {
   };
 
   return (
-    <main className="min-h-[100dvh] w-full bg-[#000000] text-white flex items-start lg:items-center justify-center px-4 pt-4 pb-6 sm:p-6 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
-      <div className="w-full max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 xl:gap-24 2xl:gap-32 items-center">
+    <main className="h-[100dvh] overflow-hidden lg:h-auto lg:min-h-[100dvh] lg:overflow-visible w-full bg-[#000000] text-white flex flex-col lg:flex-row lg:items-center justify-center p-0 lg:p-8 font-sans select-none selection:bg-white selection:text-black overflow-x-hidden">
+      {/* Mobile Layout: Upper Video + Dark Bottom Sheet */}
+      <div className="lg:hidden h-[100dvh] w-full flex flex-col bg-[#000000] overflow-hidden">
+        {/* Upper Video Hero */}
+        <div className="relative w-full flex-1 min-h-0 overflow-hidden bg-[#07080c] flex flex-col justify-between">
+          <div className="absolute inset-0 z-0 overflow-hidden bg-black">
+            {CAROUSEL_SLIDES.map((slide, idx) => (
+              <ChunkedVideo
+                key={`mobile-${slide.hls}`}
+                hlsSrc={slide.hls}
+                fallbackSrc={slide.video}
+                isActive={activeSlide === idx}
+                className={
+                  activeSlide === idx
+                    ? "opacity-100 scale-100"
+                    : "opacity-0 scale-105 pointer-events-none"
+                }
+              />
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/15 to-[#111214]" />
+          </div>
+
+          {/* Top Bar */}
+          <div className="relative z-10 flex items-center justify-between px-4 pt-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-black/40 backdrop-blur-md border border-white/10">
+                <video
+                  src="/aptix-logo-anim.mp4"
+                  poster="/logo-preview-frame.jpg"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover mix-blend-screen scale-125"
+                />
+              </div>
+              <span className="font-extrabold text-lg tracking-tight text-white uppercase drop-shadow">
+                APTIX
+              </span>
+            </div>
+            <Link
+              href="/practice"
+              prefetch={true}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-black text-[11px] font-bold transition-all shadow-[0_4px_20px_rgba(0,0,0,0.4)] shrink-0"
+            >
+              <span>Practice</span>
+              <svg className="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </Link>
+          </div>
+
+          {/* Pagination Dots */}
+          <div className="relative z-10 px-5 pb-9 flex items-center gap-1.5">
+            {CAROUSEL_SLIDES.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveSlide(idx)}
+                className={`transition-all duration-300 ${activeSlide === idx
+                  ? "w-5 h-1.5 rounded-full bg-white"
+                  : "w-1.5 h-1.5 rounded-full bg-white/40"
+                  }`}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Lower Dark Bottom Sheet */}
+        <div className="relative z-20 -mt-6 shrink-0 rounded-t-[32px] bg-[#111214] border-t border-white/10 px-5 pt-2.5 pb-5 flex flex-col justify-between shadow-[0_-20px_60px_rgba(0,0,0,0.85)]">
+          <div className="w-full max-w-[400px] mx-auto">
+            {/* Drag Handle */}
+            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4" />
+
+            {mode === "candidate" ? (
+              <>
+
+                {mobileStep === "email" && (
+                  <form onSubmit={handleMobileEmailStep} className="space-y-4">
+                    <div className="text-center space-y-1.5">
+                      <h1 className="text-[22px] font-bold text-white tracking-tight">
+                        Verify your email
+                      </h1>
+                      <p className="text-xs text-neutral-400 leading-relaxed">
+                        Enter your student or institutional email to check exam eligibility.
+                      </p>
+                    </div>
+
+                    {candidateError && (
+                      <div className={shake ? "animate-shake" : ""}>
+                        <ToastBanner
+                          variant="error"
+                          message={candidateError}
+                          alertId="mobile-candidate-error-msg"
+                          onClose={() => {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="mobile-candidate-email" className="sr-only">
+                        Student / Institutional Email
+                      </label>
+                      <input
+                        id="mobile-candidate-email"
+                        type="email"
+                        name="email"
+                        value={candidateEmail}
+                        autoComplete="email"
+                        autoFocus
+                        aria-invalid={errorField === "email"}
+                        onChange={(e) => {
+                          setCandidateEmail(e.target.value);
+                          if (candidateError) {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }
+                        }}
+                        className={`w-full px-4 py-3.5 bg-[#181a1f] border rounded-2xl text-white text-sm placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "email"
+                          ? "border-rose-500/80 ring-1 ring-rose-500/50"
+                          : "border-white/10 focus:border-white/30"
+                          }`}
+                        placeholder="you@institution.edu"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={checkingEmail}
+                      className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm transition-all shadow-[0_4px_24px_rgba(255,255,255,0.16)] flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {checkingEmail ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                          <span>Checking email...</span>
+                        </>
+                      ) : (
+                        <span>Continue</span>
+                      )}
+                    </button>
+
+                    <div className="pt-1 text-center">
+                      <button
+                        type="button"
+                        onClick={handleGoogleSignIn}
+                        disabled={ssoLoading}
+                        className="inline-flex items-center justify-center gap-2 text-xs text-neutral-300 hover:text-white font-medium py-1.5 px-3 transition-colors disabled:opacity-50"
+                      >
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.1 3.5 2.7.2.1c2.2-2 3.8-5 3.8-8.9z" /><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-.1.1-3.6 2.8v.1C3.5 21.3 7.5 24 12 24z" /><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.5-2.7-.1.1C.6 8.7 0 10.2 0 12s.6 3.3 1.5 4.8l3.7-2.4z" /><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.5 0 3.5 2.7 1.5 6.9l3.7 2.9c1-2.9 3.7-5.1 6.8-5.1z" /></svg>
+                        <span>{ssoLoading ? "Opening Google..." : "Continue with Google"}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {mobileStep === "name" && (
+                  <form onSubmit={handleMobileNameStep} className="space-y-4">
+                    <div className="text-center space-y-1.5">
+                      <h1 className="text-[22px] font-bold text-white tracking-tight">
+                        Candidate name
+                      </h1>
+                      <p className="text-xs text-neutral-400 leading-relaxed">
+                        Email matched: <span className="text-neutral-200 font-medium">{candidateEmail}</span>
+                      </p>
+                    </div>
+
+                    {candidateError && (
+                      <div className={shake ? "animate-shake" : ""}>
+                        <ToastBanner
+                          variant="error"
+                          message={candidateError}
+                          alertId="mobile-candidate-error-msg"
+                          onClose={() => {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="mobile-candidate-name" className="sr-only">
+                        Candidate Full Name
+                      </label>
+                      <input
+                        id="mobile-candidate-name"
+                        type="text"
+                        name="name"
+                        value={candidateName}
+                        autoComplete="name"
+                        autoFocus
+                        aria-invalid={errorField === "name"}
+                        onChange={(e) => {
+                          setCandidateName(e.target.value);
+                          if (candidateError) {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }
+                        }}
+                        className={`w-full px-4 py-3.5 bg-[#181a1f] border rounded-2xl text-white text-sm placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "name"
+                          ? "border-rose-500/80 ring-1 ring-rose-500/50"
+                          : "border-white/10 focus:border-white/30"
+                          }`}
+                        placeholder="Full Name (First & Last)"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm transition-all shadow-[0_4px_24px_rgba(255,255,255,0.16)] flex items-center justify-center"
+                    >
+                      Continue
+                    </button>
+
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCandidateError(null);
+                          setErrorField(null);
+                          setMobileStep("email");
+                        }}
+                        className="text-xs text-neutral-400 hover:text-white font-medium py-1.5 px-3 transition-colors"
+                      >
+                        Change email
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {mobileStep === "pin" && (
+                  <form onSubmit={handleCandidateSubmit} className="space-y-4">
+                    <div className="text-center space-y-1.5">
+                      <h1 className="text-[22px] font-bold text-white tracking-tight">
+                        Enter exam PIN
+                      </h1>
+                      <p className="text-xs text-neutral-400 leading-relaxed">
+                        {ssoEmail
+                          ? `Signed in as ${ssoEmail}`
+                          : `${candidateName} · ${candidateEmail}`}
+                      </p>
+                    </div>
+
+                    {candidateError && (
+                      <div className={shake ? "animate-shake" : ""}>
+                        <ToastBanner
+                          variant="error"
+                          message={candidateError}
+                          alertId="mobile-candidate-error-msg"
+                          onClose={() => {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="mobile-candidate-pin" className="sr-only">
+                        Exam PIN
+                      </label>
+                      <input
+                        id="mobile-candidate-pin"
+                        type="text"
+                        name="examPin"
+                        value={examPin}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        maxLength={16}
+                        autoFocus
+                        aria-invalid={errorField === "examPin"}
+                        onChange={(e) => {
+                          setExamPin(e.target.value.toUpperCase());
+                          if (candidateError) {
+                            setCandidateError(null);
+                            setErrorField(null);
+                          }
+                        }}
+                        className={`w-full px-4 py-3.5 bg-[#181a1f] border rounded-2xl text-center text-white text-base font-mono tracking-[0.22em] placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-neutral-500 focus:outline-none transition-all ${errorField === "examPin"
+                          ? "border-rose-500/80 ring-1 ring-rose-500/50"
+                          : "border-white/10 focus:border-white/30"
+                          }`}
+                        placeholder="••••••"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-neutral-200 active:bg-neutral-300 text-black font-bold text-sm transition-all shadow-[0_4px_24px_rgba(255,255,255,0.16)] flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {loading ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                          <span>Verifying...</span>
+                        </>
+                      ) : (
+                        <span>Begin Exam</span>
+                      )}
+                    </button>
+
+                    <div className="text-center">
+                      {ssoEmail ? (
+                        <button
+                          type="button"
+                          onClick={handleSwitchAccount}
+                          disabled={ssoLoading || loading}
+                          className="text-xs text-neutral-400 hover:text-white font-medium py-1.5 px-3 transition-colors"
+                        >
+                          Switch Google account
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => {
+                            setCandidateError(null);
+                            setErrorField(null);
+                            setMobileStep("name");
+                          }}
+                          className="text-xs text-neutral-400 hover:text-white font-medium py-1.5 px-3 transition-colors"
+                        >
+                          Back
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
+              </>
+            ) : (
+              /* Mobile Staff Form */
+              <form onSubmit={handleStaffSubmit} className="space-y-3">
+                <div className="text-center space-y-1">
+                  <h1 className="text-[22px] font-bold text-white tracking-tight">
+                    Faculty Command
+                  </h1>
+                  <p className="text-xs text-neutral-400">
+                    Sign in to manage assessments and live sessions.
+                  </p>
+                </div>
+
+                {staffError && (
+                  <div className={shake ? "animate-shake" : ""}>
+                    <ToastBanner
+                      variant="error"
+                      message={staffError}
+                      alertId="mobile-staff-error-msg"
+                      onClose={() => {
+                        setStaffError(null);
+                        setErrorField(null);
+                      }}
+                    />
+                  </div>
+                )}
+
+                <input
+                  type="email"
+                  name="email"
+                  value={staffEmail}
+                  autoComplete="username"
+                  onChange={(e) => {
+                    setStaffEmail(e.target.value);
+                    if (staffError) {
+                      setStaffError(null);
+                      setErrorField(null);
+                    }
+                  }}
+                  className="w-full px-4 py-3 bg-[#181a1f] border border-white/10 focus:border-white/30 rounded-2xl text-white text-sm placeholder:text-neutral-500 focus:outline-none"
+                  placeholder="Staff Email"
+                />
+
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={staffPassword}
+                    autoComplete="current-password"
+                    onChange={(e) => {
+                      setStaffPassword(e.target.value);
+                      if (staffError) {
+                        setStaffError(null);
+                        setErrorField(null);
+                      }
+                    }}
+                    className="w-full px-4 py-3 pr-12 bg-[#181a1f] border border-white/10 focus:border-white/30 rounded-2xl text-white text-sm placeholder:text-neutral-500 focus:outline-none"
+                    placeholder="Password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white p-1"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {loading ? "Authenticating..." : "Sign In"}
+                </button>
+
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={handleStaffSso}
+                    disabled={loading || ssoBusy}
+                    className="text-xs text-neutral-300 hover:text-white font-medium py-1 px-3"
+                  >
+                    {ssoBusy ? "Connecting to Google..." : "Continue with Google"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Mobile Sheet Footer */}
+          <div className="w-full max-w-[400px] mx-auto pt-4 mt-3 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => switchMode(mode === "candidate" ? "staff" : "candidate")}
+              className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-white transition-all"
+            >
+              {mode === "candidate" ? "Staff Portal" : "Candidate Login"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setHostModalOpen(true)}
+              className="px-3.5 py-2 rounded-full bg-lime-300/10 hover:bg-lime-300/20 border border-lime-300/25 text-xs font-semibold text-lime-300 hover:text-lime-200 transition-all"
+            >
+              Contact Us
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Layout */}
+      <div className="w-full max-w-[1380px] mx-auto hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 xl:gap-24 2xl:gap-32 items-center">
 
         {/* Left Column: Modern Dark Login Form */}
         <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-center w-full max-w-[480px] mx-auto lg:mx-0 py-1 sm:py-6">

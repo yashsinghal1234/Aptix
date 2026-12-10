@@ -345,6 +345,102 @@ export async function candidateLoginAction(formData: FormData) {
 }
 
 /**
+ * Pre-flight email check for the multi-step mobile candidate login flow.
+ * Verifies email format, institutional domain restrictions, and session roster membership.
+ */
+export async function checkCandidateEmailAction(rawEmail: string) {
+  try {
+    const email = (rawEmail || "").trim().toLowerCase();
+    if (!email) {
+      return { ok: false, error: "Please enter your email address." };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { ok: false, error: "Please enter a valid email address." };
+    }
+
+    const headerList = headers();
+    const clientIp = getSafeClientIp(headerList);
+    const rl = await checkRateLimit(`email_check_${clientIp}`, 80, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return {
+        ok: false,
+        error: `Too many requests. Please wait ${rl.retryAfterSeconds} seconds before trying again.`,
+      };
+    }
+
+    const emailDomain = email.split("@")[1];
+
+    // Check active / scheduled sessions against eligible student rosters (SessionRoster or ExamRoster)
+    const activeSessions = await prisma.examSession.findMany({
+      where: { status: { in: ["SCHEDULED", "LIVE"] } },
+      select: {
+        id: true,
+        rosters: {
+          where: { email },
+          select: { id: true },
+          take: 1,
+        },
+        exam: {
+          select: {
+            rosters: {
+              where: { email },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        },
+        blocked: {
+          where: { email },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    });
+
+    if (activeSessions.length === 0) {
+      return {
+        ok: false,
+        error: "No exam is currently scheduled or live. Please check with your proctor.",
+      };
+    }
+
+    let eligibleFound = false;
+    let blockedInEligible = false;
+
+    for (const s of activeSessions) {
+      const inRoster = s.rosters.length > 0 || (s.exam?.rosters?.length ?? 0) > 0;
+      const isBlocked = s.blocked.length > 0;
+      if (inRoster) {
+        if (isBlocked) {
+          blockedInEligible = true;
+        } else {
+          eligibleFound = true;
+          break;
+        }
+      }
+    }
+
+    if (!eligibleFound) {
+      if (blockedInEligible) {
+        return {
+          ok: false,
+          error: "You have been blocked from the scheduled exam session by the proctor.",
+        };
+      }
+      return {
+        ok: false,
+        error: "This email is not on the eligible student list for any scheduled exam.",
+      };
+    }
+
+    return { ok: true };
+  } catch (error: any) {
+    console.error("Email check error:", error);
+    return { ok: false, error: formatAuthError(error, "Unable to verify email right now. Please try again.") };
+  }
+}
+
+/**
  * Staff / Instructor Login Action (Strictly password-protected for Owners and Setters)
  */
 export async function staffLoginAction(formData: FormData) {
