@@ -428,22 +428,24 @@ export function CandidateRecordsOps({
         <p className="mt-3 text-[11px] text-neutral-500">
           Latest scores use the locked assessment snapshot. Percentages are rounded to one decimal place; flags do not modify marks.
         </p>
-        <div className="mt-2 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3 text-[11px] text-neutral-400">
-          <div className="flex items-center gap-2.5">
-            <span>Rows per page</span>
-            <FilterChip
-              label={String(per)}
-              options={[10, 20, 50].map((n) => ({
-                label: String(n),
-                active: per === n,
-                onSelect: () => { setPer(n); setPage(0); },
-              }))}
-            />
-            <span className="tabular-nums">
+        <div className="mt-2 pt-3 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-neutral-400">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <div className="flex items-center gap-2">
+              <span className="whitespace-nowrap">Rows per page</span>
+              <FilterChip
+                label={String(per)}
+                options={[10, 20, 50].map((n) => ({
+                  label: String(n),
+                  active: per === n,
+                  onSelect: () => { setPer(n); setPage(0); },
+                }))}
+              />
+            </div>
+            <span className="tabular-nums whitespace-nowrap">
               {filtered.length === 0 ? "0 rows" : `${page * per + 1}–${Math.min(filtered.length, (page + 1) * per)} of ${filtered.length} rows`}
             </span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-1">
             {[
               { key: "first", icon: <ChevsLeftIconC />, target: 0, disabled: page === 0, title: "First page" },
               { key: "prev", icon: <ChevLeftIconC />, target: page - 1, disabled: page === 0, title: "Previous page" },

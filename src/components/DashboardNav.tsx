@@ -120,7 +120,7 @@ export function DashboardNav({ isOwner, userName = "Administrator", children }: 
   const displayName = userName || "Administrator";
 
   return (
-    <div className="min-h-screen bg-[#060607] text-neutral-100 flex flex-col font-sans selection:bg-lime-300 selection:text-black overflow-x-hidden max-w-full" suppressHydrationWarning>
+    <div className="min-h-screen bg-[#060607] text-neutral-100 flex flex-col font-sans selection:bg-lime-300 selection:text-black overflow-x-clip max-w-full" suppressHydrationWarning>
       {/* ── Topbar ─────────────────────────────────── */}
       <header className="h-16 shrink-0 border-b border-white/10 bg-[#060607] px-4 sm:px-6 flex items-center gap-3 sticky top-0 z-40">
         <Link href={isOwner ? "/dashboard/owner" : "/dashboard/setter"} className="flex items-center gap-3 shrink-0 group">

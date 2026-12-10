@@ -618,22 +618,24 @@ export function BankOps({
             </tbody>
           </table>
         </div>
-        <div className="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between gap-3 text-[11px] text-zinc-400">
-          <div className="flex items-center gap-2.5">
-            <span>Rows per page</span>
-            <FilterChip
-              label={String(per)}
-              options={[5, 8, 12, 20, 40].map((n) => ({
-                label: String(n),
-                active: per === n,
-                onSelect: () => { setPer(n); setPage(0); },
-              }))}
-            />
-            <span className="tabular-nums">
+        <div className="mt-4 pt-3 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <div className="flex items-center gap-2">
+              <span className="whitespace-nowrap">Rows per page</span>
+              <FilterChip
+                label={String(per)}
+                options={[5, 8, 12, 20, 40].map((n) => ({
+                  label: String(n),
+                  active: per === n,
+                  onSelect: () => { setPer(n); setPage(0); },
+                }))}
+              />
+            </div>
+            <span className="tabular-nums whitespace-nowrap">
               {filtered.length === 0 ? "0 rows" : `${page * per + 1}–${Math.min(filtered.length, (page + 1) * per)} of ${filtered.length} rows`}
             </span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-1">
             {[
               { key: "first", icon: <ChevsLeftIcon />, target: 0, disabled: page === 0, title: "First page" },
               { key: "prev", icon: <ChevLeftIcon />, target: page - 1, disabled: page === 0, title: "Previous page" },

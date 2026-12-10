@@ -34,12 +34,12 @@ function StudioBody() {
         <Flower className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 mt-1" />
       </div>
 
-      <div className="flex flex-wrap gap-1.5 px-1">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-1.5 px-1">
         {tabs.map((t) => (
           <button
             key={t.k}
             onClick={() => setActiveTab(t.k)}
-            className={`text-[10px] font-black tracking-[0.12em] rounded-lg px-3.5 py-2 border transition-all ${
+            className={`text-[10px] font-black tracking-[0.12em] rounded-lg px-3.5 py-2.5 sm:py-2 border transition-all text-center ${
               activeTab === t.k
                 ? "text-black bg-lime-300 border-lime-300"
                 : "text-neutral-400 bg-white/[0.04] border-white/10 hover:text-white"
